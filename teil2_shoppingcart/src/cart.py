@@ -10,6 +10,11 @@ Feature 4: Exception beim Entfernen eines nicht vorhandenen Artikels
 from dataclasses import dataclass
 
 
+class ItemNotFoundError(Exception):
+    """Wird ausgeloest, wenn ein Artikel entfernt werden soll, der
+    nicht im Warenkorb liegt."""
+
+
 @dataclass
 class CartItem:
     name: str
@@ -25,7 +30,9 @@ class Cart:
         self._items[name] = CartItem(name, price, quantity)
 
     def remove_item(self, name):
-        self._items.pop(name, None)
+        if name not in self._items:
+            raise ItemNotFoundError(f"Artikel '{name}' ist nicht im Warenkorb.")
+        del self._items[name]
 
     def get_total(self):
         return sum(item.price * item.quantity for item in self._items.values())

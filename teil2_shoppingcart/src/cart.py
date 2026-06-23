@@ -27,5 +27,11 @@ class Cart:
     def remove_item(self, name):
         self._items.pop(name, None)
 
+    def get_total(self):
+        total = 0
+        for item in self._items.values():
+            total += item.price * item.quantity
+        return total
+
     def item_count(self):
         return len(self._items)

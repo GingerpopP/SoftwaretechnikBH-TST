@@ -4,7 +4,7 @@ import pytest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 
-from cart import Cart
+from cart import Cart, ItemNotFoundError
 
 
 def test_add_item_increases_item_count():
@@ -27,3 +27,10 @@ def test_get_total_sums_price_times_quantity():
     cart.add_item("Banane", price=0.30, quantity=2)
     # 0.40*3 + 0.30*2 = 1.20 + 0.60 = 1.80
     assert cart.get_total() == pytest.approx(1.80)
+
+
+def test_remove_nonexistent_item_raises_item_not_found_error():
+    cart = Cart()
+    cart.add_item("Apfel", price=0.40, quantity=3)
+    with pytest.raises(ItemNotFoundError):
+        cart.remove_item("Kiwi")

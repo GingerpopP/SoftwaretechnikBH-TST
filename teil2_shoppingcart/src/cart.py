@@ -27,7 +27,10 @@ class Cart:
         self._items: dict[str, CartItem] = {}
 
     def add_item(self, name: str, price: float, quantity: int) -> None:
-        self._items[name] = CartItem(name, price, quantity)
+        if name in self._items:
+            self._items[name].quantity += quantity
+        else:
+            self._items[name] = CartItem(name, price, quantity)
 
     def remove_item(self, name: str) -> None:
         self._ensure_known(name)

@@ -13,6 +13,17 @@ def test_add_item_increases_item_count():
     assert cart.item_count() == 1
 
 
+def test_add_same_item_twice_merges_quantity():
+    """Aufgedeckt bei KI-Review: add_item ueberschrieb bisher die
+    Menge, statt sie zu addieren (Inkonsistenz zu ShoppingList aus
+    Teil 1). Siehe README A5 - Eigene Kritik an der KI-Ausgabe."""
+    cart = Cart()
+    cart.add_item("Apfel", price=0.40, quantity=3)
+    cart.add_item("Apfel", price=0.40, quantity=2)
+    assert cart.item_count() == 1
+    assert cart.get_total() == pytest.approx(0.40 * 5)
+
+
 def test_remove_item_decreases_item_count():
     cart = Cart()
     cart.add_item("Apfel", price=0.40, quantity=3)

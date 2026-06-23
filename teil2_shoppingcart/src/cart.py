@@ -19,16 +19,13 @@ class CartItem:
 
 class Cart:
     def __init__(self):
-        self._items: list[CartItem] = []
+        self._items: dict[str, CartItem] = {}
 
     def add_item(self, name, price, quantity):
-        self._items.append(CartItem(name, price, quantity))
+        self._items[name] = CartItem(name, price, quantity)
 
     def remove_item(self, name):
-        for item in self._items:
-            if item.name == name:
-                self._items.remove(item)
-                return
+        self._items.pop(name, None)
 
     def item_count(self):
         return len(self._items)

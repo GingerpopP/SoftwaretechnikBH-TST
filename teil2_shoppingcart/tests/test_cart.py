@@ -1,5 +1,6 @@
 import sys
 import os
+import pytest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 
@@ -18,3 +19,11 @@ def test_remove_item_decreases_item_count():
     cart.add_item("Banane", price=0.30, quantity=2)
     cart.remove_item("Apfel")
     assert cart.item_count() == 1
+
+
+def test_get_total_sums_price_times_quantity():
+    cart = Cart()
+    cart.add_item("Apfel", price=0.40, quantity=3)
+    cart.add_item("Banane", price=0.30, quantity=2)
+    # 0.40*3 + 0.30*2 = 1.20 + 0.60 = 1.80
+    assert cart.get_total() == pytest.approx(1.80)

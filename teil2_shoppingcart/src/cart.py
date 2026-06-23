@@ -28,10 +28,7 @@ class Cart:
         self._items.pop(name, None)
 
     def get_total(self):
-        total = 0
-        for item in self._items.values():
-            total += item.price * item.quantity
-        return total
+        return sum(item.price * item.quantity for item in self._items.values())
 
     def item_count(self):
         return len(self._items)

@@ -10,3 +10,11 @@ def test_add_item_increases_item_count():
     cart = Cart()
     cart.add_item("Apfel", price=0.40, quantity=3)
     assert cart.item_count() == 1
+
+
+def test_remove_item_decreases_item_count():
+    cart = Cart()
+    cart.add_item("Apfel", price=0.40, quantity=3)
+    cart.add_item("Banane", price=0.30, quantity=2)
+    cart.remove_item("Apfel")
+    assert cart.item_count() == 1

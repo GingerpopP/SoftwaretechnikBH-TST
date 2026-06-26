@@ -1,7 +1,7 @@
 # Einsendeaufgabe TST-E1: Testen (MealPlan-Projekt)
 
 Sprache: Python 3.12, Test-Framework: pytest, Mocking: `unittest.mock`.
-Domäne: MealPlan (Wochenmenüplaner) – Einkaufsliste & Warenkorb.
+Domäne: MealPlan (Wochenmenüplaner): Einkaufsliste & Warenkorb.
 
 Tests ausführen:
 ```
@@ -10,106 +10,48 @@ python3 -m pytest teil1_unittests/tests/ teil2_shoppingcart/tests/ teil3_mocking
 ```
 Vollständiger Testlauf zum Beleg: `mock_durchlauf.txt`.
 
----
+1. Unit tests 
+(teil1_unittests/src/shopping_list.py und teil1_unittests/tests/test_shopping_list.py)
 
-## A1 — Unit-Tests für eigenen Code (Teil 1, Pflicht)
+einfach nur getestet, wie die Klasse von ShoppingList Zutaten (wie Name, Preis und Menge) sammelt und dabei die Gesamtkosten und Durchschnittspreise berechnet.
+Es wird ja dabei geprüft, ob bei ungültiger Menge (negativ oder Menge 0) bzw. negativem Preis (was eine Exception werfen soll) mit ValueError geantwortet wird. Im Normalfall soll es ja nur sein, dass ein Artikel oder mehrere doppelte Artikel zusammengeführt werden, und nicht überschrieben.
+Codeblock:
+            if item.name == name:
+                item.quantity += quantity
+                return
+Also z.B.: Apfel, 1, gespeichert. Dann Apfel, 2: item.name == name, Apfel == Apfel, führt zu 1 + 2 = 3.
+Beim Pflicht-Exception-Test average_item_price() auf leerer Liste (wie oben benannt) soll eine Exception geworfen werden (EmptyShoppingListError), statt ZeroDivisionError. Wir haben die Exception ja selbst definiert, sodass wir beim Testen fachlich erkennen können, wo der Fehler war (statt nur eines technischen Zufallstreffers durch die Division durch 0).
 
-`teil1_unittests/src/shopping_list.py` + `teil1_unittests/tests/test_shopping_list.py`
 
-`ShoppingList` aggregiert Zutaten aus dem MealPlan-Wochenplan zu einer
-Einkaufsliste. 7 Tests, davon:
-- 2× `ValueError` (negativer Preis, Menge ≤ 0)
-- 1× **Pflicht-Exception-Test**: `average_item_price()` auf leerer Liste
-  wirft die eigene Exception `EmptyShoppingListError` statt eines
-  rohen `ZeroDivisionError`.
-
-## A2 — TDD Shopping Cart (Teil 2, Pflicht)
-
-`teil2_shoppingcart/` — eigenständiges Mini-Projekt, ausschließlich
+2. TDD Shopping Cart
 im TDD-Modus entwickelt. Git-History zeigt pro Feature die Folge
 **red → green → refactor** als einzelne Commits:
 
-| Feature | Commits |
-|---|---|
-| Scaffold | `scaffold: leeres Cart-Modul...` |
-| 1. add_item | `red:` → `green:` → `refactor:` (Tupel → Dataclass) |
-| 2. remove_item | `red:` → `green:` → `refactor:` (Liste → dict) |
-| 3. get_total | `red:` → `green:` → `refactor:` (Schleife → generator) |
-| 4. Exception bei unbekanntem Artikel | `red:` → `green:` → `refactor:` (Typhints, `_ensure_known`) |
-| Nachträglicher Fix | `fix(ai-review): add_item addiert Menge...` |
+Hier wird nun getestet, ob die einzelnen Funktionen der jeweiligen Klasse (add, remove, get und Exception) gebaut und durchgeführt werden.test_add_item_increases_item_count testet, ob der item_count mit Apfel überhaupt hochgeht. test_add_same_item_twice_merges_quantity testet, ob bei gleichen Daten (Item) dieses nun als dasselbe Item erkannt und die Menge zusammengeführt wird, statt einen zweiten, unnötigen Datensatz für denselben Artikel anzulegen.
+Im Gegensatz zu Aufgabe 1 wurde hier zuerst der Test geschrieben, dann erst der Code. Für jedes Feature muss ein Test vorher geschrieben werden, der erwartungsgemäß zuerst mit ROT fehlschlägt, da die Funktion noch nicht implementiert wurde. Danach wird ein Draft-Codeerstellt, sodass der Test besteht (GREEN). Das ist dann das Zeichen dafür, dass man anfangen darf, den 
+Code zu verfeinern und zu strukturieren. Ein Beispiel dafür im Code ist die Funktion add_item: zuerst wird ein Test erstellt, der prüft, ob ein Artikel korrekt zum Warenkorb hinzugefügt wurde. Dafür reicht zunächst eine rohe Liste von Tupeln als Datenhaltung. Sobald der Test erfolgreich ist (GREEN), wird refactored, indem die Datenhaltung durch eine CartItem-Dataclass ersetzt wird. Alle Items im Warenkorb sind dann klarer strukturiert und leichter erweiterbar.
 
-Mit `git log --oneline` ist der komplette Weg sichtbar, nicht nur
-der Endzustand. Grundfunktionalität (Hinzufügen, Entfernen, Summe,
-Fehlerbehandlung) ist vorhanden; nicht implementiert sind z. B.
-Mengenrabatte oder Versandkosten — bewusst außerhalb des Scopes.
+Dabei erkennt man Fehler schon früher in der Entwicklung, und Änderungen können mit Sicherheit vorgenommen werden. Das Refactoring wurde ja durch die Tests gegen Fehler abgesichert.
 
-## A3 — Mocking (Teil 3, gewählte Alternative)
 
-`teil3_mocking/src/shopping_reminder.py` + `.../tests/test_shopping_reminder.py`
+3. Mocking
 
-`ShoppingReminder.is_shopping_day()` hängt direkt von `date.today()`
-ab, um zu prüfen, ob heute (Sonntag) der wöchentliche Einkaufstag im
-MealPlan-Workflow ist.
+Die Klasse ShoppingReminder übernimmt ja die Aufgabe, den wöchentlichen Einkaufstag zu verwalten. Sie greift dabei auf das aktuelle Datum des Systems zu. Für unseren Test wurde die Methode date.today() gemockt, sodass sie nicht mehr das tatsächliche Datum, sondern ein fest eingestelltes Datum zurückliefert. Ohne Mocking würden die Testergebnisse von dem Tag abhängen, an dem der Test ausgeführt wird. Zum Beispiel könnte der Fall "heute ist Sonntag" nur an einem einzigen Tag erfolgreich überprüft werden, nämlich an einem Sonntag selbst. Der Test würde dadurch keinen Sinn ergeben und unzuverlässige Ergebnisse liefern.
 
-**Begründung für das Mocking:** `date.today()` liefert je nach
-Ausführungstag ein anderes Ergebnis. Ohne Mocking wäre der Test nur
-an einem von sieben Wochentagen für die "True"-Seite aussagekräftig,
-die anderen sechs Tage wären gar nicht gezielt testbar — der Test
-wäre nicht deterministisch und nicht wiederholbar in CI. Durch
-`unittest.mock.patch.object(shopping_reminder, "date")` wird das
-Systemdatum durch ein festes Datum ersetzt, sodass beide Zweige
-(Sonntag / Nicht-Sonntag) sowie `days_until_shopping_day()` für
-beliebige Wochentage deterministisch und in Millisekunden getestet
-werden, statt auf den "richtigen" Tag warten zu müssen.
+Mit patch.object(shopping_reminder, "date") wird die im Modul verwendete Klasse date vorübergehend durch ein Mock-Objekt ersetzt. Alle Aufrufe von date.today() innerhalb des with-Blocks verwenden dadurch nicht mehr die echte Datumsfunktion, sondern das Mock-Objekt. Die Anweisung mock_date.today.return_value = date(2026, 6, 21) legt fest, welcher Wert zurückgegeben werden soll, wenn today() aufgerufen wird (hier also der 21.06.2026). Das aktuelle Datum wird dabei nicht abgefragt, sondern stattdessen das festgelegte Datum zurückgegeben. Für den getesteten Code wird die Ausführung so simuliert, als wäre es der 21.06.2026. Dadurch lässt sich gezielt jeder beliebige Wochentag testen, ohne vom tatsächlichen Kalendertag abhängig zu sein.
 
-*(Teil 4, Mutation Testing, wurde bewusst nicht gewählt: `mutmut`
-benötigt laut offizieller Doku Fork-Support und läuft auf Windows
-nur unter WSL — zusätzlicher Infrastruktur-Aufwand ohne fachlichen
-Mehrwert für diese Abgabe.)*
+Der Grund, warum date.today() gemockt werden muss, hängt damit zusammen, dass es von einem ständig sich ändernden Faktor abhängt: der Systemzeit. Da sich die Zeit immer weiter verändert, liefert date.today() je nach Ausführungszeitpunkt ein anderes Ergebnis. Die Methode ist dadurch nicht-deterministisch. Um sie trotzdem zuverlässig testen zu können, muss der Rückgabewert von date.today() im Test gezielt festgelegt werden, statt ihn der echten Systemuhr zu überlassen.
 
-## A4 — Mutation Testing
+Eingesetztes Werkzeug: Claude (Anthropic), eingesetzt für Code und Methode Testing
 
-Nicht Teil dieser Abgabe (siehe A3).
+Prompt (sinngemäß): Kannst du mir die Aufgabe hier anschauen und code plus test snippet generieren. dabei nun auch die erklärung für die einzelnen Teile erklären und erwähnen?
 
-## A5 — KI-Nutzung: Prompt, Ausgabe, eigene Kritik
+KI-Ausgabe:
 
-**Eingesetztes Werkzeug:** Claude (Anthropic), eingesetzt für Code-
-und Test-Erstellung in Teil 1–3 dieser Abgabe.
+Strukturierter und sauberer Code mit Erweiterung der Testing-Methoden.
 
-**Prompt (sinngemäß):** "Baue mir Teil 1 (Unit-Tests + 1 Exception)
-mit MealPlan-Einkaufslisten-Logik, Teil 2 als echtes TDD-Mini-Projekt
-Shopping Cart mit red→green→refactor-Commits pro Feature, und Teil 3
-als Mocking-Beispiel mit einer 'unangenehmen' Methode (Zeit/Zufall/
-Netzwerk/DB) aus der MealPlan-Domäne."
+Eigene Kritik (übersehene Edge-Cases der KI-Ausgabe):
 
-**KI-Ausgabe:** Lauffähiger Code in allen drei Teilen, 16 grüne
-Tests, vollständige Git-History mit den oben gelisteten Commits.
-
-**Eigene Kritik — übersehene Edge-Cases der KI-Ausgabe:**
-
-1. **Inkonsistentes Mengen-Verhalten beim doppelten Hinzufügen
-   (korrigiert).** `ShoppingList.add_item` (Teil 1) addiert die
-   Menge, wenn ein Artikel zweimal hinzugefügt wird. `Cart.add_item`
-   (Teil 2) hat in der ursprünglichen KI-Ausgabe die Menge beim
-   zweiten Aufruf stattdessen **überschrieben** — fachlich falsch
-   und inkonsistent zu Teil 1. Korrektur: zusätzlicher Test
-   `test_add_same_item_twice_merges_quantity`, der den Fehler erst
-   sichtbar machte (RED), danach Fix in `add_item` (GREEN), siehe
-   Commit `fix(ai-review): ...`.
-
-2. **Case-Sensitivität bei Artikelnamen (nicht behoben, dokumentiert).**
-   Sowohl `ShoppingList` als auch `Cart` behandeln `"Apfel"` und
-   `"apfel"` als zwei unterschiedliche Artikel. In einer echten
-   MealPlan-App mit Freitext-Eingabe wäre das ein relevanter
-   Edge-Case (z. B. Normalisierung über `.lower().strip()`). Bewusst
-   nicht behoben, da außerhalb des Aufgabenumfangs dieser
-   Testing-Abgabe — hier dokumentiert statt stillschweigend
-   ignoriert.
-
-3. **Zeitzonen-Naivität in `ShoppingReminder` (nicht behoben,
-   dokumentiert).** `date.today()` verwendet die lokale Systemzeit
-   ohne Zeitzonenbezug. Für eine Web-App mit Nutzern in
-   unterschiedlichen Zeitzonen müsste der "Einkaufstag" eigentlich
-   pro Nutzer-Zeitzone bestimmt werden, nicht serverseitig. Für den
-   Zweck dieser Mocking-Demonstration bewusst ignoriert, aber als
-   Limitation festgehalten.
+1. Der ursprüngliche Code von Cart.add_item hat jedes neu hinzugefügte Produkt als eigenen Eintrag im Warenkorb behandelt. Sobald derselbe Artikel mehrmals hinzugefügt wurde, entstanden mehrere separate Einträge statt eines einzigen Eintrags mit entsprechend angepasster, höherer Menge. Das führt zu Datenredundanz und Unübersichtlichkeit. Das Problem wurde durch einen zusätzlichen Test aufgedeckt, der gezielt prüfte, ob die Menge beim wiederholten Hinzufügen wirklich zusammengeführt wird. Dieser Test schlug zunächst fehl(RED), weil der ursprüngliche Code die Menge stattdessen überschrieb. Zur Behebung wurde Cart.add_item so angepasst, dass zuerst geprüft wird, ob der Artikel schon existiert: Falls ja, wird nur die Menge addiert statt eines neuen Eintrags; falls nein, wird der Artikel neu eingetragen.
+2. Wenn man "Apfel" und "apfel" hinzufügt, entstehen zwei unterschiedliche Einträge für denselben Artikel, da der Vergleich der Namen Groß- und Kleinschreibung unterscheidet. Es wird also als zwei verschiedene Artikel eingetragen und gespeichert. Das ist erkannt und ließe sich relativ leicht durch eine automatische Normalisierung lösen, z. B. indem alle Namen einheitlich klein- oder großgeschrieben werden, bevor sie verglichen werden. Das war jedoch nicht Teil der Aufgabenstellung, daher wurde es bewusst nicht umgesetzt.
+3. ShoppingReminder nutzt date.today(), was die lokale Systemzeit des Geräts verwendet, auf dem der Code läuft (ohne Berücksichtigung von Zeitzonen). Das kann bei Nutzern, die zwischen Zeitzonen reisen, zu Verwirrung führen: Ist ein Reminder z. B. für 23:00 Uhr UK-Zeit gesetzt und der Nutzer landet kurz danach in Deutschland, ist es dort durch den Zeitzonensprung bereits Mitternacht. Der Reminder kommt je nachdem, welche Zeitzone das System tatsächlich verwendet, zu früh oder zu spät an. Eine konkrete Lösung wäre, die Zeitzone des Nutzers explizit zu berücksichtigen, statt sich auf die Systemzeit des Geräts zu verlassen.

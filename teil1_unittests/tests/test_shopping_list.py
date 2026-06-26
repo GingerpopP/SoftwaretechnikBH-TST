@@ -49,9 +49,6 @@ def test_add_item_with_zero_quantity_raises_value_error():
 
 
 def test_average_item_price_on_empty_list_raises_custom_exception():
-    """Pflicht-Exception-Test: Durchschnittspreis auf leerer Liste
-    ist fachlich nicht definiert -> eigene Exception statt
-    ZeroDivisionError oder stillschweigendem 0."""
     sl = ShoppingList()
     with pytest.raises(EmptyShoppingListError):
         sl.average_item_price()

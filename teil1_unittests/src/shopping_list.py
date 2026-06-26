@@ -1,21 +1,6 @@
-"""
-Eigener Code für Teil 1 (Unit-Tests).
-
-Domäne: MealPlan-Projekt - Einkaufslisten-Aggregation.
-Eine Einkaufsliste sammelt Zutaten (mit Menge & Einzelpreis) aus dem
-Wochenmenüplan und berechnet daraus die Gesamtkosten sowie den
-durchschnittlichen Preis pro Position.
-"""
-
 from dataclasses import dataclass
 
-
 class EmptyShoppingListError(Exception):
-    """Wird ausgelöst, wenn auf einer leeren Einkaufsliste eine
-    Berechnung verlangt wird, die mindestens eine Position braucht
-    (z. B. Durchschnittspreis)."""
-
-
 @dataclass
 class ShoppingItem:
     name: str
@@ -24,7 +9,6 @@ class ShoppingItem:
 
     def line_total(self) -> float:
         return self.unit_price * self.quantity
-
 
 class ShoppingList:
     """Aggregiert Zutaten aus dem Wochenmenüplan zu einer Einkaufsliste."""

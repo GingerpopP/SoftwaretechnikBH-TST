@@ -1,13 +1,3 @@
-"""
-Teil 3: Mocking.
-
-Domäne: MealPlan-Projekt - Einkaufs-Erinnerung.
-Die App soll den Nutzer jeden Sonntag daran erinnern, fuer die
-kommende Woche einzukaufen. Die Logik haengt direkt vom aktuellen
-Systemdatum ab (datetime.date.today()) - das ist die "unangenehme"
-Methode, die wir fuer Tests herausmocken muessen.
-"""
-
 from datetime import date
 
 

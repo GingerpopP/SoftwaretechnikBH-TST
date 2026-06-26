@@ -10,7 +10,7 @@ python3 -m pytest teil1_unittests/tests/ teil2_shoppingcart/tests/ teil3_mocking
 ```
 Vollständiger Testlauf zum Beleg: `mock_durchlauf.txt`.
 
-1. Unit tests 
+A1. Unit tests 
 (teil1_unittests/src/shopping_list.py und teil1_unittests/tests/test_shopping_list.py)
 
 einfach nur getestet, wie die Klasse von ShoppingList Zutaten (wie Name, Preis und Menge) sammelt und dabei die Gesamtkosten und Durchschnittspreise berechnet.
@@ -23,18 +23,16 @@ Also z.B.: Apfel, 1, gespeichert. Dann Apfel, 2: item.name == name, Apfel == Apf
 Beim Pflicht-Exception-Test average_item_price() auf leerer Liste (wie oben benannt) soll eine Exception geworfen werden (EmptyShoppingListError), statt ZeroDivisionError. Wir haben die Exception ja selbst definiert, sodass wir beim Testen fachlich erkennen können, wo der Fehler war (statt nur eines technischen Zufallstreffers durch die Division durch 0).
 
 
-2. TDD Shopping Cart
-im TDD-Modus entwickelt. Git-History zeigt pro Feature die Folge
-**red → green → refactor** als einzelne Commits:
+A2. TDD Shopping Cart
 
-Hier wird nun getestet, ob die einzelnen Funktionen der jeweiligen Klasse (add, remove, get und Exception) gebaut und durchgeführt werden.test_add_item_increases_item_count testet, ob der item_count mit Apfel überhaupt hochgeht. test_add_same_item_twice_merges_quantity testet, ob bei gleichen Daten (Item) dieses nun als dasselbe Item erkannt und die Menge zusammengeführt wird, statt einen zweiten, unnötigen Datensatz für denselben Artikel anzulegen.
-Im Gegensatz zu Aufgabe 1 wurde hier zuerst der Test geschrieben, dann erst der Code. Für jedes Feature muss ein Test vorher geschrieben werden, der erwartungsgemäß zuerst mit ROT fehlschlägt, da die Funktion noch nicht implementiert wurde. Danach wird ein Draft-Codeerstellt, sodass der Test besteht (GREEN). Das ist dann das Zeichen dafür, dass man anfangen darf, den 
-Code zu verfeinern und zu strukturieren. Ein Beispiel dafür im Code ist die Funktion add_item: zuerst wird ein Test erstellt, der prüft, ob ein Artikel korrekt zum Warenkorb hinzugefügt wurde. Dafür reicht zunächst eine rohe Liste von Tupeln als Datenhaltung. Sobald der Test erfolgreich ist (GREEN), wird refactored, indem die Datenhaltung durch eine CartItem-Dataclass ersetzt wird. Alle Items im Warenkorb sind dann klarer strukturiert und leichter erweiterbar.
+Die Codebasis von und den ersten Testdurchführung wurde von der KI generiert, sodass ich mir eine mögliche Lösungsansatz mit Beispielcode und ersten Tests als überblickt zu generieren. Dann lasse ich mich dann von KI das ja erklären, bis ich sie selbst verstehen und nachvollziehen konnte. Danach habe ich die Test nachgemacht, um neue Test methode zu implementieren und habe mir das von KI korrigieren lassen.
 
-Dabei erkennt man Fehler schon früher in der Entwicklung, und Änderungen können mit Sicherheit vorgenommen werden. Das Refactoring wurde ja durch die Tests gegen Fehler abgesichert.
+Es zeigt mir die TDD Shopping Cart, wie ein Red-Green-Refactor-Prozess aussieht und umgesetzt wird, mithilfe eines bestimmten Testing-Vorgangs: Man sieht zuerst, dass der Test fehlschlägt (ROT), weil die Funktion noch nicht implementiert wurde. Das stellt sicher, dass der Test überhaupt etwas Echtes prüft. Erst danach wird der Code so weit gebaut, dass der Test besteht(GREEN). Der Sinn dahinter ist, den Code zunächst grob und minimal zu entwerfen und ihn danach zu verfeinern, um zukünftige Fehler zu vermeiden (Refactoring) — abgesichert dadurch, dass der Test währenddessen weiter bestehen muss.
+
+Anhand unseres Beispiels ist die Prüfung der Funktion add_item wie folgt: zuerst wird ein Test erstellt, der prüft, ob ein Artikel korrekt zum Warenkorb hinzugefügt wurde. Dafür reicht zunächst eine rohe Liste von Tupeln als Datenhaltung. Sobald der Test erfolgreich ist (GREEN), wird refactored, indem die Datenhaltung durch eine CartItem-Dataclass ersetzt wird. Alle Items im Warenkorb sind dann klarer strukturiert und leichter erweiterbar.
 
 
-3. Mocking
+A3. Mocking
 
 Die Klasse ShoppingReminder übernimmt ja die Aufgabe, den wöchentlichen Einkaufstag zu verwalten. Sie greift dabei auf das aktuelle Datum des Systems zu. Für unseren Test wurde die Methode date.today() gemockt, sodass sie nicht mehr das tatsächliche Datum, sondern ein fest eingestelltes Datum zurückliefert. Ohne Mocking würden die Testergebnisse von dem Tag abhängen, an dem der Test ausgeführt wird. Zum Beispiel könnte der Fall "heute ist Sonntag" nur an einem einzigen Tag erfolgreich überprüft werden, nämlich an einem Sonntag selbst. Der Test würde dadurch keinen Sinn ergeben und unzuverlässige Ergebnisse liefern.
 
@@ -44,14 +42,20 @@ Der Grund, warum date.today() gemockt werden muss, hängt damit zusammen, dass e
 
 Eingesetztes Werkzeug: Claude (Anthropic), eingesetzt für Code und Methode Testing
 
-Prompt (sinngemäß): Kannst du mir die Aufgabe hier anschauen und code plus test snippet generieren. dabei nun auch die erklärung für die einzelnen Teile erklären und erwähnen?
+Prompt (sinngemäß): A2: Kannst du mir die Aufgabe hier anschauen und code plus test snippet generieren.
+Danach: Hier habe ich nach dein Beispiel meine eigene tests ausprobiert zu schreiben, kannst du das korrigieren und verbessern?
+A3: Kannst du anhand mein Code (Was bei mir komplett von KI umgeschrieben wurde um dies leserlich und einfacher zu machen) anmerkungen geben und verbessern?
 
 KI-Ausgabe:
 
 Strukturierter und sauberer Code mit Erweiterung der Testing-Methoden.
 
-Eigene Kritik (übersehene Edge-Cases der KI-Ausgabe):
+A4: Mutation-testing habe ich nicht gemacht
 
-1. Der ursprüngliche Code von Cart.add_item hat jedes neu hinzugefügte Produkt als eigenen Eintrag im Warenkorb behandelt. Sobald derselbe Artikel mehrmals hinzugefügt wurde, entstanden mehrere separate Einträge statt eines einzigen Eintrags mit entsprechend angepasster, höherer Menge. Das führt zu Datenredundanz und Unübersichtlichkeit. Das Problem wurde durch einen zusätzlichen Test aufgedeckt, der gezielt prüfte, ob die Menge beim wiederholten Hinzufügen wirklich zusammengeführt wird. Dieser Test schlug zunächst fehl(RED), weil der ursprüngliche Code die Menge stattdessen überschrieb. Zur Behebung wurde Cart.add_item so angepasst, dass zuerst geprüft wird, ob der Artikel schon existiert: Falls ja, wird nur die Menge addiert statt eines neuen Eintrags; falls nein, wird der Artikel neu eingetragen.
+A5: Eigene Kritik (übersehene Edge-Cases der KI-Ausgabe):
+
+1. Der ursprüngliche Code von Cart.add_item hat jedes neu hinzugefügte Produkt als eigenen Eintrag im Warenkorb behandelt. Sobald derselbe Artikel mehrmals hinzugefügt wurde, entstanden mehrere separate Einträge statt eines einzigen Eintrags mit entsprechend angepasster, höherer Menge. Das führt zu Datenredundanz und Unübersichtlichkeit. Das Problem wurde durch einen zusätzlichen Test aufgedeckt, der gezielt prüfte, ob die Menge beim wiederholten Hinzufügen wirklich zusammengeführt wird. Dieser Test schlug zunächst fehl(RED), weil der ursprüngliche Code die Mengen stattdessen überschrieben. Zur Behebung wurde Cart.add_item so angepasst, dass zuerst geprüft wird, ob der Artikel schon existiert: Falls ja, wird nur die Menge addiert statt eines neuen Eintrags; falls nein, wird der Artikel neu eingetragen.
 2. Wenn man "Apfel" und "apfel" hinzufügt, entstehen zwei unterschiedliche Einträge für denselben Artikel, da der Vergleich der Namen Groß- und Kleinschreibung unterscheidet. Es wird also als zwei verschiedene Artikel eingetragen und gespeichert. Das ist erkannt und ließe sich relativ leicht durch eine automatische Normalisierung lösen, z. B. indem alle Namen einheitlich klein- oder großgeschrieben werden, bevor sie verglichen werden. Das war jedoch nicht Teil der Aufgabenstellung, daher wurde es bewusst nicht umgesetzt.
 3. ShoppingReminder nutzt date.today(), was die lokale Systemzeit des Geräts verwendet, auf dem der Code läuft (ohne Berücksichtigung von Zeitzonen). Das kann bei Nutzern, die zwischen Zeitzonen reisen, zu Verwirrung führen: Ist ein Reminder z. B. für 23:00 Uhr UK-Zeit gesetzt und der Nutzer landet kurz danach in Deutschland, ist es dort durch den Zeitzonensprung bereits Mitternacht. Der Reminder kommt je nachdem, welche Zeitzone das System tatsächlich verwendet, zu früh oder zu spät an. Eine konkrete Lösung wäre, die Zeitzone des Nutzers explizit zu berücksichtigen, statt sich auf die Systemzeit des Geräts zu verlassen.
+
+Fazit: Meiner Meinung nach habe ich bemerkt, dass KI Probleme sehr schnell lösen kann, doch letztlich kommt es immer darauf an, dies selbst zu verstehen und anzuwenden. Durch weitere Erklärungen konnte ich mit Hilfe von Claude die einzelnen Konzepte besser nachvollziehen. Insgesamt hat mir die Auseinandersetzung mit den Testing-Prozessen ziemlich viel beigebracht, wie wichtig Code-Testing eigentlich ist.
